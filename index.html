@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luonnos & Suunnittelu</title>
+  <!-- Tailwind CSS modernia asettelua varten -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome kuvakkeita varten -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Estetään selaimen oletusraahaukset ja zoomaukset canvasilla */
+    canvas {
+      touch-action: none;
+      user-select: none;
+    }
+
+    /* --- YLEISET TEEMALUOKAT --- */
+    
+    /* 1. CLASSIC TEEMA (Windows 7 Aero / Win32) */
+    body.theme-classic {
+      background-color: #cbd5e1;
+    }
+    .theme-classic .app-titlebar {
+      background: linear-gradient(to bottom, rgba(196, 226, 255, 0.9) 0%, rgba(154, 198, 241, 0.8) 50%, rgba(122, 175, 224, 0.85) 51%, rgba(158, 207, 253, 0.9) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 5px rgba(0, 0, 0, 0.15);
+      color: #0f172a;
+    }
+    .theme-classic .app-menu {
+      background-color: #f0f0f0;
+      border-bottom: 1px solid #d0d0d0;
+      color: #000000;
+    }
+    .theme-classic .app-panel {
+      background-color: #f0f0f0;
+      border-right: 1px solid #a0a0a0;
+      box-shadow: inset -1px 0 0 #ffffff;
+    }
+    .theme-classic .app-groupbox {
+      border: 1px solid #d0d0d0;
+      border-radius: 3px;
+      padding: 8px;
+      margin-bottom: 8px;
+      background-color: #f7f7f7;
+    }
+    .theme-classic .app-groupbox-legend {
+      font-size: 10px;
+      font-weight: 600;
+      color: #1e3f6c;
+      padding: 0 4px;
+      margin-left: 4px;
+    }
+    .theme-classic .app-btn {
+      background: linear-gradient(to bottom, #f2f2f2 0%, #ebebeb 50%, #dddddd 51%, #cfcfcf 100%);
+      border: 1px solid #8e8f8f;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0,0,0,0.05);
+      color: #000000;
+      transition: all 0.1s ease;
+    }
+    .theme-classic .app-btn:hover:not(:disabled) {
+      background: linear-gradient(to bottom, #eaf6fd 0%, #dbf0fc 50%, #bee3f9 51%, #a7d9f5 100%);
+      border-color: #3c7fb1;
+      box-shadow: inset 0 1px 0 #fff, 0 0 3px rgba(60, 127, 177, 0.3);
+    }
+    .theme-classic .app-btn:active:not(:disabled) {
+      background: linear-gradient(to bottom, #e0f0fa 0%, #c4e4f7 50%, #9bcbe8 51%, #82b9dc 100%);
+      border-color: #2c628b;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .theme-classic .app-btn-active {
+      background: linear-gradient(to bottom, #e2f1fa 0%, #d2eaf9 50%, #b6def6 51%, #9bd3f5 100%) !important;
+      border-color: #226291 !important;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 0 4px rgba(34, 98, 145, 0.4);
+      font-weight: bold;
+    }
+    .theme-classic .win32-menu-btn {
+      padding: 2px 8px;
+      font-size: 11px;
+      color: #000000;
+      cursor: pointer;
+      transition: background-color 0.1s;
+    }
+    .theme-classic .win32-menu-btn:hover:not(:disabled) {
+      background-color: #3399ff;
+      color: #ffffff;
+    }
+    .theme-classic .win32-menu-btn:disabled {
+      color: #888888;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    .theme-classic .theme-dropdown-box {
+      background-color: #f0f0f0;
+      border: 1px solid #a0a0a0;
+    }
+    .theme-classic .theme-dropdown-box button { color: #000000; }
+    .theme-classic .theme-dropdown-box button:hover { background-color: #3399ff; color: #ffffff; }
+
+    /* Classic: Yleiset paneelit ja syötekentät */
+    .theme-classic .panel-input-box {
+      background-color: #ffffff;
+      border: 1px solid #b5b5b5;
+      color: #000000;
+    }
+    .theme-classic .panel-text-main { color: #0f172a; }
+    .theme-classic .panel-text-muted { color: #475569; }
+    .theme-classic .element-label-text { color: #1e293b; }
+
+    /* Classic: Kankaan päälle tulevat overlayt */
+    .theme-classic .overlay-panel {
+      background-color: #f0f0f0;
+      border: 1px solid #a0a0a0;
+      color: #334155;
+    }
+    .theme-classic .overlay-panel-value { color: #1e3a8a; }
+
+    /* Classic: Dialogi-ikkunat */
+    .theme-classic .msgbox-container {
+      background-color: #f0f0f0;
+      border: 1px solid #5a5a5a;
+    }
+    .theme-classic .msgbox-header {
+      background: linear-gradient(to bottom, #76a1d0 0%, #4f80b8 100%);
+      border-bottom: 1px solid #2e517a;
+      color: #ffffff;
+    }
+    .theme-classic .msgbox-body { background-color: #f0f0f0; }
+    .theme-classic .msgbox-title { color: #0f172a; }
+    .theme-classic .msgbox-text { color: #334155; }
+    .theme-classic .msgbox-footer {
+      background-color: #e1e1e1;
+      border-top: 1px solid #d0d0d0;
+    }
+    .theme-classic .msgbox-input {
+      background-color: #ffffff;
+      border: 1px solid #a0a0a0;
+      color: #0f172a;
+    }
+
+    /* Classic: Toast */
+    .theme-classic .toast-balloon {
+      background-color: #ffffe1;
+      border: 1px solid #a0a0a0;
+    }
+    .theme-classic .toast-title { color: #0f172a; }
+    .theme-classic .toast-text { color: #334155; }
+    .theme-classic .toast-icon-color { color: #3b82f6; }
+
+    /* Classic: Slider */
+    .theme-classic input[type="range"]::-webkit-slider-runnable-track {
+      background: #e1e1e1;
+      border: 1px solid #b5b5b5;
+      height: 6px;
+      border-radius: 2px;
+    }
+    .theme-classic input[type="range"]::-webkit-slider-thumb {
+      background: linear-gradient(to bottom, #f2f2f2, #cfcfcf);
+      border: 1px solid #707070;
+      height: 16px;
+      width: 10px;
+      border-radius: 2px;
+      margin-top: -6px;
+      box-shadow: inset 0 1px 0 #fff;
+    }
+
+
+    /* 2. MODERN TEEMA (GNOME / Clean Dark) */
+    body.theme-modern {
+      background-color: #1e1e1e;
+      color: #eeeeee;
+    }
+    .theme-modern .app-titlebar {
+      background-color: #242424;
+      border-bottom: 1px solid #151515;
+      box-shadow: none;
+      text-shadow: none;
+      color: #ffffff;
+    }
+    .theme-modern .app-menu {
+      background-color: #242424;
+      border-bottom: 1px solid #151515;
+      color: #eeeeee;
+    }
+    .theme-modern .app-panel {
+      background-color: #2d2d2d; /* GNOME Adwaita Dark */
+      border-right: 1px solid #151515;
+      box-shadow: none;
+      color: #eeeeee;
+    }
+    .theme-modern .app-groupbox {
+      border: 1px solid #3d3d3d;
+      border-radius: 8px; /* Pehmeät GNOME kulmat */
+      padding: 10px;
+      margin-bottom: 10px;
+      background-color: #242424; /* Sisäkortti */
+      color: #eeeeee;
+    }
+    .theme-modern .app-groupbox-legend {
+      font-size: 10px;
+      font-weight: bold;
+      color: #9ca3af;
+      padding: 0 4px;
+    }
+    .theme-modern aside h3 {
+      color: #9ca3af;
+      border-bottom-color: #3d3d3d;
+    }
+    .theme-modern .app-btn {
+      background: #3e3e3e;
+      border: 1px solid #4a4a4a;
+      border-radius: 6px;
+      color: #ffffff;
+      box-shadow: none;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .theme-modern .app-btn:hover:not(:disabled) {
+      background: #4a4a4a;
+      border-color: #555555;
+    }
+    .theme-modern .app-btn:active:not(:disabled) {
+      background: #555555;
+    }
+    .theme-modern .app-btn-active {
+      background: #3584e4 !important; /* GNOME Accent Sininen */
+      border-color: #3584e4 !important;
+      color: #ffffff !important;
+      font-weight: bold;
+      box-shadow: none;
+    }
+    .theme-modern .win32-menu-btn {
+      color: #eeeeee;
+      border-radius: 4px;
+    }
+    .theme-modern .win32-menu-btn:hover:not(:disabled) {
+      background-color: #3e3e3e;
+      color: #ffffff;
+    }
+    .theme-modern .win32-menu-btn:disabled {
+      color: #555555;
+      cursor: not-allowed;
+    }
+    .theme-modern .theme-dropdown-box {
+      background-color: #2d2d2d;
+      border: 1px solid #3d3d3d;
+      border-radius: 6px;
+    }
+    .theme-modern .theme-dropdown-box button { color: #eeeeee; }
+    .theme-modern .theme-dropdown-box button:hover { background-color: #3584e4; color: #ffffff; }
+
+    /* Modern: Yleiset paneelit ja syötekentät */
+    .theme-modern .panel-input-box {
+      background-color: #1e1e1e;
+      border: 1px solid #3c3c3c;
+      color: #ffffff;
+    }
+    .theme-modern .panel-text-main { color: #ffffff; }
+    .theme-modern .panel-text-muted { color: #9ca3af; }
+    .theme-modern .element-label-text { color: #eeeeee; }
+
+    /* Modern: Kankaan päälle tulevat overlayt */
+    .theme-modern .overlay-panel {
+      background-color: #2d2d2d;
+      border: 1px solid #3d3d3d;
+      color: #eeeeee;
+    }
+    .theme-modern .overlay-panel-value { color: #3584e4; } /* GNOME Sininen */
+
+    /* Modern: Dialogi-ikkunat */
+    .theme-modern .msgbox-container {
+      background-color: #2d2d2d;
+      border: 1px solid #1a1a1a;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .theme-modern .msgbox-header {
+      background-color: #242424;
+      border-bottom: 1px solid #1a1a1a;
+      color: #ffffff;
+    }
+    .theme-modern .msgbox-body { background-color: #2d2d2d; }
+    .theme-modern .msgbox-title { color: #ffffff; }
+    .theme-modern .msgbox-text { color: #eeeeee; }
+    .theme-modern .msgbox-footer {
+      background-color: #242424;
+      border-top: 1px solid #3d3d3d;
+    }
+    .theme-modern .msgbox-input {
+      background-color: #1e1e1e;
+      border: 1px solid #4a4a4a;
+      color: #ffffff;
+    }
+    .theme-modern .msgbox-input:focus {
+      border-color: #3584e4;
+      box-shadow: 0 0 0 1px #3584e4;
+      outline: none;
+    }
+
+    /* Modern: Toast */
+    .theme-modern .toast-balloon {
+      background-color: #2d2d2d;
+      border: 1px solid #3d3d3d;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .theme-modern .toast-title { color: #ffffff; }
+    .theme-modern .toast-text { color: #eeeeee; }
+    .theme-modern .toast-icon-color { color: #3584e4; }
+
+    /* Modern: Slider */
+    .theme-modern input[type="range"]::-webkit-slider-runnable-track {
+      background: #4a4a4a;
+      border: 1px solid #3d3d3d;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .theme-modern input[type="range"]::-webkit-slider-thumb {
+      background: #eeeeee;
+      border: 1px solid #ffffff;
+      box-shadow: none;
+      border-radius: 50%; /* GNOME tyylinen pyöreä pallo */
+      width: 14px;
+      height: 14px;
+      margin-top: -5px;
+    }
+  </style>
+</head>
+<body class="theme-classic h-[100dvh] flex flex-col overflow-hidden font-sans select-none">
+
+  <!-- Otsikkopalkki (Ikkunan painikkeet poistettu) -->
+  <header class="app-titlebar px-3 py-2 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-2">
+      <img src="https://img.icons8.com/color/16/000000/ruler.png" alt="[Suunnittelu kuvake]" class="w-4 h-4">
+      <h1 class="text-xs font-bold tracking-wide font-sans">Luonnos & Suunnittelu (V1.8.0) - Pohjapiirustus</h1>
+    </div>
+  </header>
+
+  <!-- Valikkorivi (Menu bar) -->
+  <nav class="app-menu px-2 py-0.5 flex items-center gap-1 shrink-0 text-xs z-10 select-none">
+    <button id="btn-menu-import" class="win32-menu-btn rounded">Tiedosto (Tuo)</button>
+    <button id="btn-menu-export" class="win32-menu-btn rounded">Vie suunnitelma</button>
+    <div class="w-[1px] h-4 bg-slate-400 mx-1"></div>
+    <button id="btn-undo" class="win32-menu-btn rounded" disabled>Kumoa (Ctrl+Z)</button>
+    <button id="btn-redo" class="win32-menu-btn rounded" disabled>Palauta (Ctrl+Y)</button>
+    <div class="w-[1px] h-4 bg-slate-400 mx-1"></div>
+    <button id="btn-menu-clear" class="win32-menu-btn rounded">Tyhjennä koko kangas</button>
+    <button id="btn-menu-help" class="win32-menu-btn rounded">Apua</button>
+    <div class="w-[1px] h-4 bg-slate-400 mx-1"></div>
+    
+    <!-- Teema-pudotusvalikko -->
+    <div class="relative inline-block text-left" id="theme-menu-container">
+      <button id="btn-menu-theme" class="win32-menu-btn rounded flex items-center gap-1 font-semibold">
+        Teema <i class="fa-solid fa-chevron-down text-[8px] mt-0.5"></i>
+      </button>
+      <div id="theme-dropdown" class="theme-dropdown-box hidden absolute left-0 mt-0.5 w-32 shadow-md z-30">
+        <button class="w-full text-left px-3 py-1 text-[11px]" onclick="setTheme('classic')">Classic (Win7)</button>
+        <button class="w-full text-left px-3 py-1 text-[11px]" onclick="setTheme('modern')">Modern (GNOME)</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Pääsisältöalue -->
+  <div class="flex flex-1 overflow-hidden relative">
+
+    <!-- Vasen työkalupalkki -->
+    <aside class="w-72 app-panel flex flex-col z-10 shrink-0 p-2">
+      
+      <!-- Kerroksen hallinta -->
+      <div class="app-groupbox">
+        <div class="app-groupbox-legend">Kerroksen hallinta</div>
+        <div class="flex items-center justify-between panel-input-box p-1 mt-1 rounded">
+          <button id="layer-down" class="app-btn w-7 h-7 flex items-center justify-center">
+            <i class="fa-solid fa-chevron-down text-xs"></i>
+          </button>
+          <div class="text-center flex-1">
+            <span id="layer-display" class="text-xs font-bold panel-text-main">Kerros 1</span>
+          </div>
+          <button id="layer-up" class="app-btn w-7 h-7 flex items-center justify-center">
+            <i class="fa-solid fa-chevron-up text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Työkalut & Kierto -->
+      <div class="app-groupbox">
+        <div class="app-groupbox-legend">Työkalut & Asetukset</div>
+        
+        <!-- Ylärivi: Työkalut -->
+        <div class="grid grid-cols-4 gap-1 mt-1 mb-2">
+          <button id="tool-draw" class="tool-btn app-btn app-btn-active py-1.5 flex flex-col items-center justify-center gap-0.5" title="Kynä (Piirrä)">
+            <i class="fa-solid fa-pencil text-xs"></i><span class="text-[9px]">Kynä</span>
+          </button>
+          <button id="tool-erase" class="tool-btn app-btn py-1.5 flex flex-col items-center justify-center gap-0.5" title="Pyyhin">
+            <i class="fa-solid fa-eraser text-xs"></i><span class="text-[9px]">Pyyhin</span>
+          </button>
+          <button id="tool-fill" class="tool-btn app-btn py-1.5 flex flex-col items-center justify-center gap-0.5" title="Maalisanko (Täyttö)">
+            <i class="fa-solid fa-fill-drip text-xs"></i><span class="text-[9px]">Täyttö</span>
+          </button>
+          <button id="tool-text" class="tool-btn app-btn py-1.5 flex flex-col items-center justify-center gap-0.5" title="Lisää teksti">
+            <i class="fa-solid fa-font text-xs"></i><span class="text-[9px]">Teksti</span>
+          </button>
+        </div>
+
+        <!-- Alarivi: Kierto -->
+        <div class="flex items-center gap-1">
+          <button id="btn-rotate-ccw" class="app-btn flex-1 py-1 px-1 text-[10px] flex items-center justify-center gap-1" title="Vastapäivään (Pikanäppäin: ,)">
+            <i class="fa-solid fa-rotate-left"></i> Käännä (,)
+          </button>
+          <span id="direction-display" class="flex-1 text-center font-bold panel-input-box py-1 text-[10px] rounded">Pohjoinen</span>
+          <button id="btn-rotate-cw" class="app-btn flex-1 py-1 px-1 text-[10px] flex items-center justify-center gap-1" title="Myötäpäivään (Pikanäppäin: .)">
+            (.) Käännä <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Elementtien valinta -->
+      <div class="app-groupbox flex-1 flex flex-col overflow-hidden min-h-0">
+        <div class="app-groupbox-legend">Elementtikirjasto</div>
+        
+        <div class="flex-1 overflow-y-auto pr-1 mt-1 space-y-3">
+          <div>
+            <h3 class="text-[9px] font-bold mb-1 border-b pb-0.5 uppercase tracking-wide">Rakenteet & Lattiat</h3>
+            <div class="grid grid-cols-2 gap-1" id="palette-structure"></div>
+          </div>
+          <div>
+            <h3 class="text-[9px] font-bold mb-1 border-b pb-0.5 uppercase tracking-wide">Kalusteet & LVI</h3>
+            <div class="grid grid-cols-2 gap-1" id="palette-furniture"></div>
+          </div>
+          <div>
+            <h3 class="text-[9px] font-bold mb-1 border-b pb-0.5 uppercase tracking-wide">Muut merkinnät</h3>
+            <div class="grid grid-cols-2 gap-1" id="palette-other"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Piilotetut pikapainikkeet tiedostoille -->
+      <button id="btn-export" class="hidden"></button>
+      <button id="btn-import-trigger" class="hidden"></button>
+      <input type="file" id="file-import" accept=".json" class="hidden" />
+
+      <!-- Alapalkki info -->
+      <div class="panel-input-box p-1.5 rounded text-[9px] flex flex-col gap-0.5 mt-1 shrink-0">
+        <div class="flex justify-between"><span class="panel-text-muted">Piirrä / Merkkaa:</span> <span class="font-semibold panel-text-main">Hiiren vasen</span></div>
+        <div class="flex justify-between"><span class="panel-text-muted">Pannaa kangas:</span> <span class="font-semibold panel-text-main">Hiiren oikea + Raahaus</span></div>
+        <div class="flex justify-between"><span class="panel-text-muted">Pyöritä tavaraa:</span> <span class="font-semibold panel-text-main">Näppäimet , ja .</span></div>
+      </div>
+    </aside>
+
+    <!-- Piirtoalue (Canvas-säiliö) -->
+    <main id="canvas-container" class="flex-1 relative bg-slate-200 flex items-center justify-center overflow-hidden">
+      <canvas id="editor-canvas" class="absolute top-0 left-0 w-full h-full cursor-crosshair block"></canvas>
+
+      <!-- HUD ja säätimet canvasin päällä -->
+      <div class="absolute bottom-4 right-4 flex flex-col gap-2 z-10 items-end">
+        
+        <!-- Alemman kerroksen läpinäkyvyys -->
+        <div class="overlay-panel flex items-center gap-2 px-3 py-1.5 rounded-lg shadow-md">
+          <span class="text-[10px] font-bold">Alempi kerros:</span>
+          <input type="range" id="opacity-slider" min="0" max="100" value="35" class="w-16 cursor-pointer appearance-none">
+          <span id="opacity-display" class="overlay-panel-value text-[10px] font-mono w-8 text-right font-semibold">35%</span>
+        </div>
+
+        <!-- Zoomaus ja Tyhjennys -->
+        <div class="overlay-panel flex items-center gap-1 p-1.5 rounded-lg shadow-md">
+          <button id="btn-zoom-out" class="app-btn w-7 h-7 flex items-center justify-center" title="Loitonna">
+            <i class="fa-solid fa-minus text-xs"></i>
+          </button>
+          <button id="btn-zoom-reset" class="app-btn w-7 h-7 flex items-center justify-center" title="Keskitä ja palauta zoom">
+            <i class="fa-solid fa-expand text-xs"></i>
+          </button>
+          <button id="btn-zoom-in" class="app-btn w-7 h-7 flex items-center justify-center" title="Lähennä">
+            <i class="fa-solid fa-plus text-xs"></i>
+          </button>
+          <div class="h-5 w-[1px] bg-slate-400 mx-1"></div>
+          <button id="btn-clear" class="app-btn px-3 h-7 text-xs font-bold text-red-700 flex items-center justify-center" title="Tyhjennä piirustus">
+            <i class="fa-solid fa-trash-can mr-1"></i> Tyhjennä
+          </button>
+        </div>
+      </div>
+
+      <!-- Koordinaattinäyttö vasemmassa alareunassa -->
+      <div class="overlay-panel absolute bottom-4 left-4 px-3 py-1.5 rounded-lg z-10 pointer-events-none shadow-md font-mono flex items-center gap-2 font-semibold">
+        <span>X: <span id="coord-x" class="overlay-panel-value font-bold">0</span></span>
+        <span>Y: <span id="coord-z" class="overlay-panel-value font-bold">0</span></span>
+        <span class="opacity-50">|</span>
+        <span>Zoom: <span id="zoom-display" class="overlay-panel-value font-bold">100%</span></span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Varmistus dialogi -->
+  <div id="confirm-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="msgbox-container w-80 overflow-hidden">
+      <!-- Otsikkopalkki -->
+      <div class="msgbox-header px-3 py-1.5 flex items-center justify-between text-xs font-semibold">
+        <div class="flex items-center gap-1.5">
+          <img src="https://img.icons8.com/color/16/000000/info.png" alt="[MessageBox Info]" class="w-4 h-4">
+          <span>Vahvista tyhjennys</span>
+        </div>
+        <button onclick="document.getElementById('confirm-modal').classList.add('hidden')" class="hover:text-red-400 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <!-- Viestiosa -->
+      <div class="msgbox-body p-4 flex gap-3">
+        <div class="text-yellow-500 text-3xl shrink-0">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold mb-1 msgbox-title">Oletko aivan varma?</h4>
+          <p class="text-[11px] leading-normal msgbox-text">Tämä poistaa kaikki merkinnät jokaiselta kerrokselta. Toiminnon voi kuitenkin kumoa-napilla palauttaa.</p>
+        </div>
+      </div>
+      <!-- Painikkeet -->
+      <div class="msgbox-footer px-3 py-2 flex justify-end gap-1.5">
+        <button id="btn-confirm-cancel" class="app-btn px-4 py-1 text-xs">Peruuta</button>
+        <button id="btn-confirm-ok" class="app-btn px-4 py-1 text-xs font-bold text-red-600">Kyllä</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teksti-Modal -->
+  <div id="text-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="msgbox-container w-80 overflow-hidden">
+      <!-- Otsikko -->
+      <div class="msgbox-header px-3 py-1.5 flex items-center justify-between text-xs font-semibold">
+        <div class="flex items-center gap-1.5">
+          <i class="fa-solid fa-font text-[10px]"></i>
+          <span>Lisää teksti kankaalle</span>
+        </div>
+        <button onclick="document.getElementById('text-modal').classList.add('hidden')" class="hover:text-red-400 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <!-- Viestiosa -->
+      <div class="msgbox-body p-4 space-y-2">
+        <p class="text-[11px] leading-normal msgbox-text">Teksti luodaan erillisenä elementtinä lattian päälle. Kirjoita teksti alle:</p>
+        <input type="text" id="text-input" class="w-full rounded px-2.5 py-1.5 msgbox-input text-xs shadow-inner" placeholder="Esim. Keittiö, Olohuone..." autocomplete="off">
+      </div>
+      <!-- Painikkeet -->
+      <div class="msgbox-footer px-3 py-2 flex justify-end gap-1.5">
+        <button id="btn-text-cancel" class="app-btn px-4 py-1 text-xs">Peruuta</button>
+        <button id="btn-text-confirm" class="app-btn px-4 py-1 text-xs font-bold">Aseta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ilmoitusballooni (Toast) -->
+  <div id="toast" class="toast-balloon fixed bottom-16 right-6 transform translate-x-[150%] transition-transform duration-300 ease-out p-3 flex items-start gap-3.5 z-50 max-w-xs pointer-events-none">
+    <div class="text-sm mt-0.5" id="toast-icon-wrapper">
+      <i id="toast-icon" class="fa-solid fa-circle-info toast-icon-color"></i>
+    </div>
+    <div class="font-sans">
+      <h4 id="toast-title" class="font-bold text-[11px] leading-tight toast-title">Ilmoitus</h4>
+      <p id="toast-desc" class="text-[10px] leading-tight mt-0.5 toast-text">Toiminto suoritettu.</p>
+    </div>
+  </div>
+
+  <script>
+    // --- ELEMENTTIMÄÄRITYKSET ---
+    const ELEMENTS = {
+      wall_thick: { id: 'wall_thick', name: 'Ulkoseinä', category: 'structure', color: '#1f2937', border: '#000000', type: 'solid' },
+      wall_thin: { id: 'wall_thin', name: 'Väliseinä', category: 'structure', color: '#9ca3af', border: '#000000', type: 'solid' },
+      window: { id: 'window', name: 'Ikkuna', category: 'structure', color: '#ffffff', border: '#000000', type: 'window' },
+      door: { id: 'door', name: 'Ovi', category: 'structure', color: '#ffffff', border: '#000000', type: 'door' },
+      floor_wood: { id: 'floor_wood', name: 'Puulattia', category: 'structure', color: '#fafaf9', border: '#d6d3d1', type: 'floor_pattern', pattern: 'wood' },
+      floor_tile: { id: 'floor_tile', name: 'Laattalattia', category: 'structure', color: '#f5f5f4', border: '#d6d3d1', type: 'floor_pattern', pattern: 'tile' },
+      terrace: { id: 'terrace', name: 'Terassi', category: 'structure', color: '#fafaf9', border: '#d6d3d1', type: 'floor_pattern', pattern: 'terrace' },
+
+      bed: { id: 'bed', name: 'Sänky', category: 'furniture', color: '#ffffff', border: '#000000', type: 'bed' },
+      sofa: { id: 'sofa', name: 'Sohva', category: 'furniture', color: '#ffffff', border: '#000000', icon: 'fa-couch' },
+      table: { id: 'table', name: 'Pöytä', category: 'furniture', color: '#ffffff', border: '#000000', type: 'table' },
+      chair: { id: 'chair', name: 'Tuoli', category: 'furniture', color: '#ffffff', border: '#000000', icon: 'fa-chair' },
+      toilet: { id: 'toilet', name: 'WC-istuin', category: 'furniture', color: '#ffffff', border: '#000000', icon: 'fa-toilet' },
+      shower: { id: 'shower', name: 'Suihku', category: 'furniture', color: '#ffffff', border: '#000000', icon: 'fa-shower' },
+      stove: { id: 'stove', name: 'Liesi', category: 'furniture', color: '#ffffff', border: '#000000', icon: 'fa-fire-burner' },
+      sink: { id: 'sink', name: 'Allas', category: 'furniture', color: '#ffffff', border: '#000000', icon: 'fa-sink' },
+
+      wardrobe: { id: 'wardrobe', name: 'Kaappi', category: 'other', color: '#ffffff', border: '#000000', type: 'cross' },
+      stairs: { id: 'stairs', name: 'Portaat', category: 'other', color: '#ffffff', border: '#000000', type: 'stairs' },
+      other_misc: { id: 'other_misc', name: 'Muu (Yleinen)', category: 'other', color: '#f8fafc', border: '#64748b', type: 'misc' },
+    };
+
+    // --- SOVELLUKSEN TILA (STATE) ---
+    const state = {
+      grid: {}, 
+      texts: {}, 
+      currentLayer: 0,
+      selectedBlock: 'wall_thick',
+      currentTool: 'draw',
+      rotation: 0, 
+      lowerLayerOpacity: 0.35,
+      camera: { x: 0, y: 0, zoom: 40, minZoom: 10, maxZoom: 150 },
+      mouse: { isLeftDown: false, isRightDown: false, lastX: 0, lastY: 0, worldX: 0, worldZ: 0 },
+      pendingTextCoord: null,
+      theme: 'classic'
+    };
+
+    // --- TEEMAN VAIHTAMINEN ---
+    function setTheme(themeName) {
+      const body = document.body;
+      body.classList.remove('theme-classic', 'theme-modern');
+      body.classList.add(`theme-${themeName}`);
+      
+      document.getElementById('theme-dropdown').classList.add('hidden');
+      state.theme = themeName;
+      showToast("Teema vaihdettu", `Uusi tyyli asetettu: ${themeName.toUpperCase()}`);
+    }
+
+    // Teeman pudotusvalikon avaaminen ja sulkeminen
+    document.getElementById('btn-menu-theme').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('theme-dropdown').classList.toggle('hidden');
+    });
+    window.addEventListener('click', () => {
+      document.getElementById('theme-dropdown').classList.add('hidden');
+    });
+
+    // --- UNDO / REDO HISTORIA ---
+    const history = {
+      past: [],
+      future: []
+    };
+
+    function saveToHistory() {
+      const currentState = JSON.stringify({ grid: state.grid, texts: state.texts });
+      if (history.past.length === 0 || history.past[history.past.length - 1] !== currentState) {
+        history.past.push(currentState);
+        if (history.past.length > 30) history.past.shift(); 
+        history.future = []; 
+        updateHistoryButtons();
+      }
+    }
+
+    function undo() {
+      if (history.past.length > 0) {
+        const currentState = JSON.stringify({ grid: state.grid, texts: state.texts });
+        history.future.push(currentState);
+        const prevStateStr = history.past.pop();
+        const prevState = JSON.parse(prevStateStr);
+        state.grid = prevState.grid || {};
+        state.texts = prevState.texts || {};
+        updateHistoryButtons();
+        draw();
+      }
+    }
+
+    function redo() {
+      if (history.future.length > 0) {
+        const currentState = JSON.stringify({ grid: state.grid, texts: state.texts });
+        history.past.push(currentState);
+        const nextStateStr = history.future.pop();
+        const nextState = JSON.parse(nextStateStr);
+        state.grid = nextState.grid || {};
+        state.texts = nextState.texts || {};
+        updateHistoryButtons();
+        draw();
+      }
+    }
+
+    function updateHistoryButtons() {
+      const btnUndo = document.getElementById('btn-undo');
+      const btnRedo = document.getElementById('btn-redo');
+      if (btnUndo) btnUndo.disabled = history.past.length === 0;
+      if (btnRedo) btnRedo.disabled = history.future.length === 0;
+    }
+
+    // --- DOM ELEMENTIT ---
+    const canvasContainer = document.getElementById('canvas-container');
+    const canvas = document.getElementById('editor-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Paletin funktiot
+    function buildBlockPalette() {
+      const parentStructure = document.getElementById('palette-structure');
+      const parentFurniture = document.getElementById('palette-furniture');
+      const parentOther = document.getElementById('palette-other');
+
+      Object.values(ELEMENTS).forEach(element => {
+        const btn = document.createElement('button');
+        btn.dataset.id = element.id;
+        btn.className = `palette-btn w-full flex items-center gap-1.5 p-1 rounded border text-left app-btn ${
+          state.selectedBlock === element.id ? 'app-btn-active' : ''
+        }`;
+
+        const preview = document.createElement('div');
+        preview.className = "w-5 h-5 rounded shrink-0 relative flex items-center justify-center border text-[7px] font-bold overflow-hidden";
+        preview.style.backgroundColor = element.color;
+        preview.style.borderColor = element.border || '#000';
+
+        if (element.icon) preview.innerHTML = `<i class="fa-solid ${element.icon} text-[9px] text-slate-800"></i>`;
+        else if (element.type === 'window') preview.innerHTML = '<div class="absolute w-full h-[2px] bg-black"></div>';
+        else if (element.type === 'door') preview.innerHTML = '<div class="absolute bottom-0 left-0 w-full h-[1.5px] bg-black transform origin-bottom-left -rotate-45"></div>';
+        else if (element.type === 'cross') preview.innerHTML = '<div class="absolute inset-0 bg-[linear-gradient(45deg,transparent_48%,#000_49%,#000_51%,transparent_52%),linear-gradient(-45deg,transparent_48%,#000_49%,#000_51%,transparent_52%)]"></div>';
+        else if (element.type === 'stairs') preview.innerHTML = '<div class="w-full flex flex-col justify-evenly h-full"><div class="h-[1px] bg-black"></div><div class="h-[1px] bg-black"></div></div>';
+        else if (element.id === 'bed') preview.innerHTML = '<div class="absolute top-0.5 left-0.5 right-0.5 bottom-0.5 border border-black rounded-sm flex flex-col justify-start"><div class="h-1 border-b border-black bg-slate-100"></div></div>';
+        else if (element.type === 'table') preview.innerHTML = '<div class="w-3.5 h-2.5 border border-black bg-white relative"><div class="absolute -top-[1px] left-0.5 w-2.5 h-[1px] bg-black"></div><div class="absolute -bottom-[1px] left-0.5 w-2.5 h-[1px] bg-black"></div></div>';
+        else if (element.type === 'misc') preview.innerHTML = '<div class="w-full h-full border border-dashed border-slate-500 flex items-center justify-center text-[9px] text-slate-500">?</div>';
+        else if (element.type === 'floor_pattern') {
+          if (element.pattern === 'wood') preview.innerHTML = '<div class="w-full h-full bg-[linear-gradient(180deg,#ccc_1px,transparent_1px)] bg-[size:100%_3px]"></div>';
+          else if (element.pattern === 'tile') preview.innerHTML = '<div class="w-full h-full bg-[linear-gradient(90deg,#ccc_1px,transparent_1px),linear-gradient(180deg,#ccc_1px,transparent_1px)] bg-[size:4px_4px]"></div>';
+          else if (element.pattern === 'terrace') preview.innerHTML = '<div class="w-full h-full bg-[linear-gradient(180deg,#bbb_1px,transparent_1px)] bg-[size:100%_2px]"></div>';
+        }
+
+        const info = document.createElement('div');
+        info.innerHTML = `<div class="text-[9px] leading-tight font-semibold element-label-text">${element.name}</div>`;
+
+        btn.appendChild(preview);
+        btn.appendChild(info);
+
+        btn.addEventListener('click', () => {
+          state.selectedBlock = element.id;
+          document.querySelectorAll('.palette-btn').forEach(b => {
+            b.classList.toggle('app-btn-active', b.dataset.id === element.id);
+          });
+          if (state.currentTool !== 'draw' && state.currentTool !== 'fill' && state.currentTool !== 'text') selectTool('draw');
+        });
+
+        if (element.category === 'structure') parentStructure.appendChild(btn);
+        else if (element.category === 'furniture') parentFurniture.appendChild(btn);
+        else parentOther.appendChild(btn);
+      });
+    }
+
+    function selectTool(toolId) {
+      state.currentTool = toolId;
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        const isActive = btn.id === `tool-${toolId}`;
+        btn.classList.toggle('app-btn-active', isActive);
+      });
+    }
+
+    // --- ALUSTUS JA KANKAAN SÄÄTÖ ---
+    function initCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvasContainer.getBoundingClientRect(); 
+      
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (state.camera.x === 0 && state.camera.y === 0) {
+        state.camera.x = rect.width / 2;
+        state.camera.y = rect.height / 2;
+      }
+      draw();
+    }
+
+    function rotate(dir) {
+      state.rotation = (state.rotation + dir + 4) % 4;
+      const dirs = ["Pohjoinen", "Itä", "Etelä", "Länsi"];
+      document.getElementById('direction-display').textContent = dirs[state.rotation];
+      draw();
+    }
+
+    // --- KOORDINAATTIMUUNNOKSET ---
+    function screenToWorldGrid(screenX, screenY) {
+      return {
+        x: Math.floor((screenX - state.camera.x) / state.camera.zoom),
+        z: Math.floor((screenY - state.camera.y) / state.camera.zoom)
+      };
+    }
+    function screenToWorldExact(screenX, screenY) {
+      return {
+        x: (screenX - state.camera.x) / state.camera.zoom,
+        z: (screenY - state.camera.y) / state.camera.zoom
+      };
+    }
+
+    function worldToScreen(worldX, worldZ) {
+      return {
+        x: worldX * state.camera.zoom + state.camera.x,
+        y: worldZ * state.camera.zoom + state.camera.y
+      };
+    }
+
+    // --- PIIRTOLOGIIKKA ---
+    function draw() {
+      const width = canvasContainer.clientWidth;
+      const height = canvasContainer.clientHeight;
+
+      // 1. Tausta
+      ctx.fillStyle = '#ffffff'; 
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. Apuruudukko
+      const startX = Math.floor(-state.camera.x / state.camera.zoom);
+      const endX = Math.ceil((width - state.camera.x) / state.camera.zoom);
+      for (let x = startX; x <= endX; x++) {
+        const sx = x * state.camera.zoom + state.camera.x;
+        ctx.strokeStyle = x === 0 ? '#94a3b8' : '#e2e8f0';
+        ctx.lineWidth = x === 0 ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, height); ctx.stroke();
+      }
+
+      const startZ = Math.floor(-state.camera.y / state.camera.zoom);
+      const endZ = Math.ceil((height - state.camera.y) / state.camera.zoom);
+      for (let z = startZ; z <= endZ; z++) {
+        const sy = z * state.camera.zoom + state.camera.y;
+        ctx.strokeStyle = z === 0 ? '#94a3b8' : '#e2e8f0';
+        ctx.lineWidth = z === 0 ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(width, sy); ctx.stroke();
+      }
+
+      // 3. Alemman kerroksen palikat ja tekstit
+      const lowerLayerData = state.grid[state.currentLayer - 1];
+      const lowerLayerTexts = state.texts[state.currentLayer - 1];
+      
+      if ((lowerLayerData || lowerLayerTexts) && state.lowerLayerOpacity > 0) {
+        ctx.save();
+        ctx.globalAlpha = state.lowerLayerOpacity;
+        
+        if (lowerLayerData) {
+          for (const [key, cellData] of Object.entries(lowerLayerData)) {
+            const [xStr, zStr] = key.split(',');
+            const x = parseInt(xStr), z = parseInt(zStr);
+            if (!state.grid[state.currentLayer] || !state.grid[state.currentLayer][`${x},${z}`]) {
+              drawBlock(ctx, x, z, cellData, true);
+            }
+          }
+        }
+        if (lowerLayerTexts) {
+          for (const [key, textData] of Object.entries(lowerLayerTexts)) {
+            const [xStr, zStr] = key.split(',');
+            drawTextElement(ctx, parseInt(xStr), parseInt(zStr), textData, true);
+          }
+        }
+        ctx.restore();
+      }
+
+      // 4. Piirretään nykyinen kerros (Palikat)
+      const layerData = state.grid[state.currentLayer];
+      if (layerData) {
+        for (const [key, cellData] of Object.entries(layerData)) {
+          const [xStr, zStr] = key.split(',');
+          const x = parseInt(xStr), z = parseInt(zStr);
+          const screenPos = worldToScreen(x, z);
+          if (screenPos.x > -100 && screenPos.x < width + 100 && screenPos.y > -100 && screenPos.y < height + 100) {
+            drawBlock(ctx, x, z, cellData);
+          }
+        }
+      }
+
+      // 5. Piirretään nykyisen kerroksen Tekstit
+      const layerTexts = state.texts[state.currentLayer];
+      if (layerTexts) {
+        for (const [key, textData] of Object.entries(layerTexts)) {
+          const [xStr, zStr] = key.split(',');
+          drawTextElement(ctx, parseInt(xStr), parseInt(zStr), textData);
+        }
+      }
+
+      // 6. Esikatselu hiiren alla
+      if (state.mouse.worldX !== undefined && state.mouse.worldZ !== undefined) {
+        const screenPos = worldToScreen(state.mouse.worldX, state.mouse.worldZ);
+        ctx.strokeStyle = state.currentTool === 'erase' ? '#ef4444' : '#3b82f6';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(screenPos.x, screenPos.y, state.camera.zoom, state.camera.zoom);
+
+        if ((state.currentTool === 'draw' || state.currentTool === 'text') && !state.mouse.isRightDown) {
+          ctx.save();
+          ctx.globalAlpha = 0.5;
+          if (state.currentTool === 'text') {
+            drawTextElement(ctx, state.mouse.worldX, state.mouse.worldZ, { text: 'Teksti', dir: state.rotation });
+          } else {
+            drawBlock(ctx, state.mouse.worldX, state.mouse.worldZ, { id: state.selectedBlock, dir: state.rotation });
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawTextElement(c, wx, wz, textData, isLowerLayer = false) {
+      const screenPos = worldToScreen(wx, wz);
+      const size = state.camera.zoom;
+      
+      c.save();
+      if (isLowerLayer) {
+        c.globalAlpha = state.lowerLayerOpacity * 0.05;
+      }
+      
+      c.fillStyle = '#0f172a'; 
+      c.font = `bold ${Math.max(12, Math.floor(size * 0.4))}px sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+
+      c.lineWidth = 3;
+      c.strokeStyle = '#ffffff';
+
+      c.translate(screenPos.x + size/2, screenPos.y + size/2);
+      c.rotate((textData.dir * 90 * Math.PI) / 180);
+      
+      c.strokeText(textData.text, 0, 0);
+      c.fillText(textData.text, 0, 0);
+      c.restore();
+    }
+
+    function drawBlock(c, wx, wz, cellData, isLowerLayer = false) {
+      if (!cellData) return;
+      const elementId = typeof cellData === 'object' ? cellData.id : cellData;
+      const rotation = typeof cellData === 'object' ? cellData.dir || 0 : 0;
+      
+      const element = ELEMENTS[elementId];
+      if (!element) return;
+
+      const screenPos = worldToScreen(wx, wz);
+      const size = state.camera.zoom;
+
+      c.save();
+      c.translate(screenPos.x + size/2, screenPos.y + size/2);
+      c.rotate((rotation * 90 * Math.PI) / 180);
+
+      c.fillStyle = isLowerLayer ? 'rgba(0,0,0,0.03)' : element.color;
+
+      if (element.type === 'floor_pattern') {
+        c.fillRect(-size/2, -size/2, size, size);
+        c.strokeStyle = isLowerLayer ? 'rgba(0,0,0,0.1)' : element.border;
+        c.lineWidth = 1;
+        c.strokeRect(-size/2, -size/2, size, size);
+
+        c.strokeStyle = isLowerLayer ? 'rgba(0,0,0,0.05)' : 'rgba(0,0,0,0.15)';
+        c.lineWidth = 1;
+        
+        if (element.pattern === 'wood') {
+          for (let i = -size/2 + size/4; i < size/2; i += size/4) { c.beginPath(); c.moveTo(-size/2, i); c.lineTo(size/2, i); c.stroke(); }
+        } else if (element.pattern === 'tile') {
+          for (let i = -size/2 + size/3; i < size/2; i += size/3) {
+            c.beginPath(); c.moveTo(-size/2, i); c.lineTo(size/2, i); c.stroke();
+            c.beginPath(); c.moveTo(i, -size/2); c.lineTo(i, size/2); c.stroke();
+          }
+        } else if (element.pattern === 'terrace') {
+          for (let i = -size/2 + size/6; i < size/2; i += size/6) { c.beginPath(); c.moveTo(-size/2, i); c.lineTo(size/2, i); c.stroke(); }
+        }
+      } else if (element.id === 'bed') {
+        c.fillStyle = isLowerLayer ? 'rgba(0,0,0,0.05)' : '#ffffff';
+        c.fillRect(-size/2 + 2, -size*1.5 + 2, size - 4, size*2 - 4);
+        c.strokeStyle = isLowerLayer ? 'rgba(0,0,0,0.15)' : element.border;
+        c.lineWidth = 2;
+        c.strokeRect(-size/2 + 2, -size*1.5 + 2, size - 4, size*2 - 4);
+        
+        c.fillStyle = isLowerLayer ? 'rgba(0,0,0,0.02)' : '#f1f5f9';
+        c.fillRect(-size/3, -size*1.4, size*2/3, size*0.4);
+        c.strokeRect(-size/3, -size*1.4, size*2/3, size*0.4);
+        c.beginPath(); c.moveTo(-size/2 + 2, -size*0.8); c.lineTo(size/2 - 2, -size*0.8); c.stroke();
+      } else if (element.type === 'table') {
+        c.fillStyle = isLowerLayer ? 'rgba(0,0,0,0.05)' : '#ffffff';
+        c.fillRect(-size*0.4, -size*0.3, size*0.8, size*0.6);
+        c.strokeStyle = isLowerLayer ? 'rgba(0,0,0,0.15)' : element.border;
+        c.lineWidth = 1.5;
+        c.strokeRect(-size*0.4, -size*0.3, size*0.8, size*0.6);
+        
+        c.lineWidth = 1;
+        c.strokeRect(-size*0.2, -size*0.4, size*0.4, size*0.1); 
+        c.strokeRect(-size*0.2, size*0.3, size*0.4, size*0.1);  
+      } else if (element.type === 'misc') {
+        c.setLineDash([4, 4]); 
+        c.fillRect(-size/2, -size/2, size, size);
+        c.strokeStyle = isLowerLayer ? 'rgba(0,0,0,0.15)' : element.border;
+        c.lineWidth = 1.5;
+        c.strokeRect(-size/2, -size/2, size, size);
+        c.setLineDash([]); 
+        
+        c.fillStyle = isLowerLayer ? 'rgba(0,0,0,0.2)' : element.border;
+        const fontSize = Math.max(10, Math.floor(size * 0.4));
+        c.font = `bold ${fontSize}px sans-serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText("?", 0, 0);
+      } else {
+        c.fillRect(-size/2, -size/2, size, size);
+        c.strokeStyle = isLowerLayer ? 'rgba(0,0,0,0.15)' : element.border;
+        c.lineWidth = 1.5;
+        c.strokeRect(-size/2, -size/2, size, size);
+
+        if (element.type === 'window') {
+           c.beginPath(); c.moveTo(-size/2, 0); c.lineTo(size/2, 0); c.stroke();
+        } else if (element.type === 'door') {
+           c.beginPath(); c.moveTo(-size/2, size/2); c.lineTo(-size/2, -size/2); c.arc(-size/2, size/2, size, -Math.PI/2, 0); c.stroke();
+        } else if (element.type === 'cross') {
+           c.beginPath(); c.moveTo(-size/2, -size/2); c.lineTo(size/2, size/2); c.moveTo(size/2, -size/2); c.lineTo(-size/2, size/2); c.stroke();
+        } else if (element.type === 'stairs') {
+           for(let i = -size/2 + size/4; i < size/2; i += size/4) { c.beginPath(); c.moveTo(-size/2, i); c.lineTo(size/2, i); c.stroke(); }
+        }
+
+        if (element.icon) {
+          c.fillStyle = isLowerLayer ? 'rgba(0,0,0,0.2)' : '#000000';
+          const fontSize = Math.max(12, Math.floor(size * 0.5));
+          c.font = `900 ${fontSize}px "Font Awesome 6 Free"`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          
+          let unicodeChar = "";
+          if (element.id === 'sofa') unicodeChar = "\uf4b8"; 
+          else if (element.id === 'chair') unicodeChar = "\uf6c0";
+          else if (element.id === 'toilet') unicodeChar = "\uf7d8";
+          else if (element.id === 'shower') unicodeChar = "\uf2cc";
+          else if (element.id === 'stove') unicodeChar = "\ue4fa";
+          else if (element.id === 'sink') unicodeChar = "\ue06d";
+          if (unicodeChar) c.fillText(unicodeChar, 0, 0);
+        }
+      }
+      c.restore();
+    }
+
+    // --- PIIRUSTUSTOIMINNOT ---
+    function placeBlock(wx, wz, blockId) {
+      if (!state.grid[state.currentLayer]) state.grid[state.currentLayer] = {};
+      state.grid[state.currentLayer][`${wx},${wz}`] = { id: blockId, dir: state.rotation };
+    }
+
+    function eraseBlock(wx, wz) {
+      let erased = false;
+      if (state.texts[state.currentLayer] && state.texts[state.currentLayer][`${wx},${wz}`]) {
+        delete state.texts[state.currentLayer][`${wx},${wz}`];
+        erased = true;
+      }
+      if (!erased && state.grid[state.currentLayer] && state.grid[state.currentLayer][`${wx},${wz}`]) {
+        delete state.grid[state.currentLayer][`${wx},${wz}`];
+        if (Object.keys(state.grid[state.currentLayer]).length === 0) delete state.grid[state.currentLayer];
+      }
+    }
+
+    function floodFill(startX, startZ, targetBlockId) {
+      const layer = state.currentLayer;
+      if (!state.grid[layer]) state.grid[layer] = {};
+
+      const cellVal = state.grid[layer][`${startX},${startZ}`];
+      const originalBlockId = cellVal ? (typeof cellVal === 'object' ? cellVal.id : cellVal) : null;
+      if (originalBlockId === targetBlockId) return;
+
+      const queue = [[startX, startZ]];
+      const visited = new Set();
+      const maxFill = 5000;
+      let fillCount = 0;
+      const maxDistance = 60;
+
+      while (queue.length > 0 && fillCount < maxFill) {
+        const [x, z] = queue.shift();
+        const key = `${x},${z}`;
+
+        if (visited.has(key)) continue;
+        visited.add(key);
+
+        const curVal = state.grid[layer][key];
+        const currentBlock = curVal ? (typeof curVal === 'object' ? curVal.id : curVal) : null;
+
+        if (currentBlock === originalBlockId) {
+          if (targetBlockId === null) {
+            delete state.grid[layer][key];
+          } else {
+            state.grid[layer][key] = { id: targetBlockId, dir: state.rotation };
+          }
+          fillCount++;
+
+          const neighbors = [[x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]];
+          for (const [nx, nz] of neighbors) {
+            if (Math.abs(nx - startX) <= maxDistance && Math.abs(nz - startZ) <= maxDistance) queue.push([nx, nz]);
+          }
+        }
+      }
+      if (Object.keys(state.grid[layer]).length === 0) delete state.grid[layer];
+    }
+
+    // --- TAPAHTUMANKÄSITTELY ---
+    function getMousePos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function handleMouseMove(e) {
+      const pos = getMousePos(e);
+      const worldGrid = screenToWorldGrid(pos.x, pos.y);
+      
+      state.mouse.worldX = worldGrid.x;
+      state.mouse.worldZ = worldGrid.z;
+      
+      document.getElementById('coord-x').textContent = worldGrid.x;
+      document.getElementById('coord-z').textContent = worldGrid.z;
+
+      if (state.mouse.isRightDown) {
+        state.camera.x += pos.x - state.mouse.lastX;
+        state.camera.y += pos.y - state.mouse.lastY;
+      } else if (state.mouse.isLeftDown) {
+        if (state.currentTool === 'draw') placeBlock(worldGrid.x, worldGrid.z, state.selectedBlock);
+        else if (state.currentTool === 'erase') eraseBlock(worldGrid.x, worldGrid.z);
+      }
+
+      state.mouse.lastX = pos.x;
+      state.mouse.lastY = pos.y;
+      draw();
+    }
+
+    function handleMouseDown(e) {
+      const pos = getMousePos(e);
+      const worldGrid = screenToWorldGrid(pos.x, pos.y);
+
+      state.mouse.lastX = pos.x;
+      state.mouse.lastY = pos.y;
+
+      if (e.button === 0) {
+        saveToHistory(); 
+
+        state.mouse.isLeftDown = true;
+        if (state.currentTool === 'draw') placeBlock(worldGrid.x, worldGrid.z, state.selectedBlock);
+        else if (state.currentTool === 'erase') eraseBlock(worldGrid.x, worldGrid.z);
+        else if (state.currentTool === 'fill') floodFill(worldGrid.x, worldGrid.z, state.selectedBlock);
+        else if (state.currentTool === 'text') {
+          state.pendingTextCoord = { x: worldGrid.x, z: worldGrid.z };
+          document.getElementById('text-input').value = "";
+          document.getElementById('text-modal').classList.remove('hidden');
+          setTimeout(() => document.getElementById('text-input').focus(), 50);
+        }
+      } else if (e.button === 2) {
+        e.preventDefault(); 
+        state.mouse.isRightDown = true;
+        canvas.style.cursor = 'grabbing';
+      }
+      draw();
+    }
+
+    function handleMouseUp(e) {
+      if (e.button === 0) state.mouse.isLeftDown = false;
+      if (e.button === 2) {
+        state.mouse.isRightDown = false;
+        canvas.style.cursor = 'crosshair';
+      }
+    }
+
+    function handleWheel(e) {
+      e.preventDefault();
+      const pos = getMousePos(e);
+      const exactWorld = screenToWorldExact(pos.x, pos.y);
+
+      const zoomFactor = e.deltaY < 0 ? 1.25 : 0.8;
+      state.camera.zoom = Math.max(state.camera.minZoom, Math.min(state.camera.maxZoom, state.camera.zoom * zoomFactor));
+      
+      state.camera.x = pos.x - exactWorld.x * state.camera.zoom;
+      state.camera.y = pos.y - exactWorld.z * state.camera.zoom;
+
+      document.getElementById('zoom-display').textContent = `${Math.round((state.camera.zoom / 40) * 100)}%`;
+      draw();
+    }
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === ',' || e.key === '<' || e.key === '.' || e.key === '>') {
+        e.preventDefault(); 
+        rotate(e.key === ',' || e.key === '<' ? -1 : 1);
+      }
+      // Pikanäppäimet Undo/Redo
+      if (e.ctrlKey && e.key === 'z') {
+        e.preventDefault();
+        undo();
+      }
+      if (e.ctrlKey && e.key === 'y') {
+        e.preventDefault();
+        redo();
+      }
+    });
+
+    // --- KERROKSET JA NAPIT ---
+    function changeLayer(direction) {
+      state.currentLayer += direction;
+      let layerText = state.currentLayer === 0 ? "Kerros 1 (Maataso)" : (state.currentLayer < 0 ? `Kellari ${Math.abs(state.currentLayer)}` : `Kerros ${state.currentLayer + 1}`);
+      document.getElementById('layer-display').textContent = layerText;
+      showToast("Kerros vaihdettu", `Siirrytty tasolle ${state.currentLayer}`);
+      draw();
+    }
+    document.getElementById('layer-up').addEventListener('click', () => changeLayer(1));
+    document.getElementById('layer-down').addEventListener('click', () => changeLayer(-1));
+
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      const centerX = canvasContainer.clientWidth / 2;
+      const centerY = canvasContainer.clientHeight / 2;
+      const centerWorld = screenToWorldExact(centerX, centerY);
+      
+      state.camera.zoom = Math.min(state.camera.maxZoom, state.camera.zoom * 1.5);
+      state.camera.x = centerX - centerWorld.x * state.camera.zoom;
+      state.camera.y = centerY - centerWorld.z * state.camera.zoom;
+      
+      document.getElementById('zoom-display').textContent = `${Math.round((state.camera.zoom / 40) * 100)}%`;
+      draw();
+    });
+
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      const centerX = canvasContainer.clientWidth / 2;
+      const centerY = canvasContainer.clientHeight / 2;
+      const centerWorld = screenToWorldExact(centerX, centerY);
+      
+      state.camera.zoom = Math.max(state.camera.minZoom, state.camera.zoom / 1.5);
+      state.camera.x = centerX - centerWorld.x * state.camera.zoom;
+      state.camera.y = centerY - centerWorld.z * state.camera.zoom;
+      
+      document.getElementById('zoom-display').textContent = `${Math.round((state.camera.zoom / 40) * 100)}%`;
+      draw();
+    });
+
+    document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+      state.camera.zoom = 40;
+      state.camera.x = canvasContainer.clientWidth / 2;
+      state.camera.y = canvasContainer.clientHeight / 2;
+      document.getElementById('zoom-display').textContent = "100%";
+      draw();
+    });
+
+    const opacitySlider = document.getElementById('opacity-slider');
+    const opacityDisplay = document.getElementById('opacity-display');
+    opacitySlider.addEventListener('input', (e) => {
+      state.lowerLayerOpacity = parseInt(e.target.value) / 100;
+      opacityDisplay.textContent = `${e.target.value}%`;
+      draw();
+    });
+
+    // --- TYHJENNÄ ---
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+      saveToHistory();
+      state.grid = {};
+      state.texts = {};
+      draw();
+      document.getElementById('confirm-modal').classList.add('hidden');
+      showToast("Kangas tyhjennetty", "Aloitettiin puhtaalta pöydältä.");
+    });
+
+    // --- TEKSTI MODAL ---
+    document.getElementById('btn-text-cancel').addEventListener('click', () => {
+      document.getElementById('text-modal').classList.add('hidden');
+      state.pendingTextCoord = null;
+    });
+
+    function confirmText() {
+      const textVal = document.getElementById('text-input').value.trim();
+      if (textVal && state.pendingTextCoord) {
+        if (!state.texts[state.currentLayer]) state.texts[state.currentLayer] = {};
+        state.texts[state.currentLayer][`${state.pendingTextCoord.x},${state.pendingTextCoord.z}`] = {
+          text: textVal,
+          dir: state.rotation
+        };
+        draw();
+      }
+      document.getElementById('text-modal').classList.add('hidden');
+      state.pendingTextCoord = null;
+    }
+    document.getElementById('btn-text-confirm').addEventListener('click', confirmText);
+    document.getElementById('text-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmText(); });
+
+    // --- IMPORT / EXPORT / UNDO / REDO ---
+    document.getElementById('btn-undo').addEventListener('click', undo);
+    document.getElementById('btn-redo').addEventListener('click', redo);
+
+    // Valikon tapahtumakuuntelijat
+    document.getElementById('btn-menu-import').addEventListener('click', () => document.getElementById('btn-import-trigger').click());
+    document.getElementById('btn-menu-export').addEventListener('click', () => document.getElementById('btn-export').click());
+    document.getElementById('btn-menu-clear').addEventListener('click', () => document.getElementById('btn-clear').click());
+    document.getElementById('btn-menu-help').addEventListener('click', () => showToast('Ohje', 'Valitse elementti vasemmalta ja piirrä kankaalle vasemmalla hiiren painikkeella.'));
+
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const fileData = {
+        app: "PohjapiirustusStudio",
+        version: "4.0",
+        saveDate: new Date().toISOString(),
+        grid: state.grid,
+        texts: state.texts || {}
+      };
+      try {
+        const jsonString = JSON.stringify(fileData, null, 2);
+        const blob = new Blob([jsonString], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a'); link.href = url;
+        link.download = `pohjapiirustus-${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
+        showToast("Viety!", "Pohjapiirustus tallennettiin.");
+      } catch (err) { showToast("Virhe tallennuksessa", "Vienti epäonnistui."); }
+    });
+
+    document.getElementById('btn-import-trigger').addEventListener('click', () => document.getElementById('file-import').click());
+
+    document.getElementById('file-import').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = JSON.parse(evt.target.result);
+          if (data.grid) {
+            saveToHistory();
+            state.grid = data.grid;
+            state.texts = data.texts || {};
+            state.currentLayer = 0;
+            document.getElementById('layer-display').textContent = "Kerros 1 (Maataso)";
+            document.getElementById('btn-zoom-reset').click();
+            showToast("Tuotu!", "Pohjapiirustus avattiin.");
+          }
+        } catch (err) {}
+        document.getElementById('file-import').value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // --- ILMOITUKSET ---
+    let toastTimeout;
+    function showToast(title, desc) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-desc').textContent = desc;
+      toast.classList.remove('translate-x-[150%]');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.add('translate-x-[150%]'), 3500);
+    }
+
+    // --- REAKTIIVISUUS ---
+    document.getElementById('tool-draw').addEventListener('click', () => selectTool('draw'));
+    document.getElementById('tool-erase').addEventListener('click', () => selectTool('erase'));
+    document.getElementById('tool-fill').addEventListener('click', () => selectTool('fill'));
+    document.getElementById('tool-text').addEventListener('click', () => selectTool('text'));
+
+    document.getElementById('btn-rotate-ccw').addEventListener('click', () => rotate(-1));
+    document.getElementById('btn-rotate-cw').addEventListener('click', () => rotate(1));
+
+    window.addEventListener('resize', initCanvas);
+    canvas.addEventListener('mousemove', handleMouseMove);
+    canvas.addEventListener('mousedown', handleMouseDown);
+    window.addEventListener('mouseup', handleMouseUp);
+    canvas.addEventListener('wheel', handleWheel, { passive: false });
+
+    // --- KÄYNNISTYS ---
+    buildBlockPalette();
+    initCanvas();
+    saveToHistory(); 
+
+    // Luodaan mallitalo 
+    function createDemoPlan() {
+      const layer = 0;
+      state.grid[layer] = {};
+      state.texts[layer] = {};
+      
+      for(let x = -5; x <= 5; x++) {
+        for(let z = -4; z <= 3; z++) state.grid[layer][`${x},${z}`] = { id: 'floor_wood', dir: 0 };
+      }
+      for(let x = -5; x <= 5; x++) {
+        state.grid[layer][`${x},4`] = { id: 'terrace', dir: 0 };
+        state.grid[layer][`${x},5`] = { id: 'terrace', dir: 0 };
+      }
+      for(let x = -5; x <= 5; x++) {
+        state.grid[layer][`${x},-4`] = { id: 'wall_thick', dir: 0 };
+        state.grid[layer][`${x},3`] = { id: 'wall_thick', dir: 0 };
+      }
+      for(let z = -3; z <= 2; z++) {
+        state.grid[layer][`-5,${z}`] = { id: 'wall_thick', dir: 0 };
+        state.grid[layer][`5,${z}`] = { id: 'wall_thick', dir: 0 };
+      }
+
+      state.grid[layer][`-2,-4`] = { id: 'window', dir: 0 };
+      state.grid[layer][`2,-4`] = { id: 'window', dir: 0 };
+      state.grid[layer][`0,3`] = { id: 'door', dir: 2 }; 
+
+      for(let z = 1; z <= 2; z++) state.grid[layer][`-2,${z}`] = { id: 'wall_thin', dir: 0 };
+      state.grid[layer][`-3,1`] = { id: 'wall_thin', dir: 0 };
+      state.grid[layer][`-4,1`] = { id: 'door', dir: 1 }; 
+
+      for(let x = -4; x <= -3; x++) {
+        for(let z = 2; z <= 2; z++) state.grid[layer][`${x},${z}`] = { id: 'floor_tile', dir: 0 };
+      }
+
+      state.grid[layer][`4,-3`] = { id: 'bed', dir: 0 }; 
+      state.grid[layer][`-4,-3`] = { id: 'sofa', dir: 0 };
+      state.grid[layer][`-2,-1`] = { id: 'table', dir: 0 };
+      state.grid[layer][`-4,2`] = { id: 'toilet', dir: 3 }; 
+      state.grid[layer][`-3,2`] = { id: 'shower', dir: 0 };
+
+      state.texts[layer][`2,-1`] = { text: 'Makuuhuone', dir: 0 };
+      state.texts[layer][`-3,-1`] = { text: 'Olohuone', dir: 0 };
+      state.texts[layer][`-3,3`] = { text: 'Kylpyhuone', dir: 0 };
+      state.texts[layer][`0,5`] = { text: 'Terassi', dir: 0 };
+
+      draw();
+      saveToHistory();
+    }
+    
+    createDemoPlan();
+  </script>
+</body>
+</html>
